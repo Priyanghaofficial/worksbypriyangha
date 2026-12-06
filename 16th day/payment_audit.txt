@@ -1,0 +1,6 @@
+Row 25 InvalidAmountException: Invalid number oops (NumberFormatException)
+Row 50 InvalidAmountException: Amount must be positive
+Row 75 InvalidAmountException: Amount must be positive
+Row 100 InvalidAmountException: Invalid number  (NumberFormatException)
+Row 125 ReconciliationException: Unknown payment mode Cash
+Row 150 ValidationException: Expected three fields

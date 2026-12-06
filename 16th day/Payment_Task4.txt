@@ -1,0 +1,31 @@
+Task 4
+
+Sample of the two problems mentioned in the assignment.
+The original snippet was not included in the screenshots.
+
+Before
+
+try {
+    payments.add(readPayment(line));
+} catch (Exception e) {
+}
+
+After
+
+try {
+    payments.add(readPayment(line));
+} catch (InvalidAmountException e) {
+    log(audit, errors, row, e);
+} catch (ValidationException e) {
+    log(audit, errors, row, e);
+} catch (ReconciliationException e) {
+    log(audit, errors, row, e);
+} catch (PaymentException e) {
+    log(audit, errors, row, e);
+}
+
+1. The old catch block hides failed rows. The audit now records the row
+   number, exception type and message so the operator can find the problem.
+2. Exception catches unrelated failures. The new catches handle the payment
+   errors this code expects, and the file-level catch handles IOException.
+   The more specific catches go before the parent PaymentException catch.

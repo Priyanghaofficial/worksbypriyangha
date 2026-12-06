@@ -1,0 +1,11 @@
+Task 1 - Read payment rows
+Rows read: 200, valid: 194
+Task 2 - Closing order
+Audit closed
+Reader closed
+Task 3 - Catch child exceptions before PaymentException
+Task 4 - Report each bad row and use specific catch blocks.
+The audit records failures so they are visible. IOException handles file errors.
+Task 5
+Failures: {InvalidAmountException=4, ReconciliationException=1, ValidationException=1}
+Totals: {Bank=12808, Card=13092, UPI=13075}
