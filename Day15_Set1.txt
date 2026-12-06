@@ -1,0 +1,106 @@
+Day 15 - Set 1 - Order Validation Rules
+
+Use Java 17 or newer. Copy the Java code section to OrderValidation.java.
+From that folder, run: java OrderValidation.java
+
+--- Java code ---
+import java.time.LocalDate;
+import java.util.*;
+import java.util.function.*;
+
+public class OrderValidation {
+    record Order(int id, double amount, String pin, boolean stock,
+                 LocalDate expiry, String mode) {}
+
+    static Order oldFind(List<Order> orders, int id) {
+        for (Order order : orders) {
+            if (order.id() == id) return order;
+        }
+        return null;
+    }
+
+    static Optional<Order> findOrderById(List<Order> orders, int id) {
+        return orders.stream().filter(order -> order.id() == id).findFirst();
+    }
+
+    public static void main(String[] args) {
+        LocalDate today = LocalDate.of(2026, 12, 6);
+        LocalDate valid = today.plusDays(1);
+        List<Order> orders = List.of(
+            new Order(1, 100, "600001", true, valid, "UPI"),
+            new Order(2, 0, "600001", true, valid, "UPI"),
+            new Order(3, 200, "123", true, valid, "Card"),
+            new Order(4, 300, "600001", false, valid, "UPI"),
+            new Order(5, 400, "600001", true, today.minusDays(1), "UPI"),
+            new Order(6, 500, "600001", true, valid, "Cash"),
+            new Order(7, 600, "600001", true, today, "Card"),
+            new Order(8, 700, "012345", true, valid, "UPI"),
+            new Order(9, 800, "600002", true, valid, "Card"),
+            new Order(10, 900, "600003", true, valid, "UPI")
+        );
+
+        System.out.println("Task 1");
+        Predicate<Order> amount = o -> o.amount() > 0;
+        Predicate<Order> pin = o -> o.pin().matches("[1-9][0-9]{5}");
+        Predicate<Order> stock = Order::stock;
+        Predicate<Order> coupon = o -> !o.expiry().isBefore(today);
+        Predicate<Order> upi = o -> o.mode().equals("UPI");
+        Predicate<Order> card = o -> o.mode().equals("Card");
+        Predicate<Order> mode = upi.or(card);
+        System.out.println("Rules created");
+
+        System.out.println("Task 2");
+        Predicate<Order> allowed = amount.and(pin).and(stock).and(coupon).and(mode);
+        System.out.println("Valid IDs: " + orders.stream().filter(allowed).map(Order::id).toList());
+        System.out.println("Invalid IDs: " + orders.stream().filter(allowed.negate()).map(Order::id).toList());
+
+        System.out.println("Task 3");
+        Function<Order, Double> getAmount = Order::amount;
+        BiFunction<Double, Double, Double> tax = (value, rate) -> value * rate;
+        UnaryOperator<Double> discount = value -> value * 0.9;
+        double subtotal = discount.apply(getAmount.apply(orders.get(0)));
+        double taxAmount = tax.apply(subtotal, 0.18);
+        System.out.printf("Tax: %.2f, payable: %.2f%n", taxAmount, subtotal + taxAmount);
+
+        System.out.println("Task 4");
+        Order missing = oldFind(orders, 99);
+        if (missing == null) System.out.println("Before: Order not found");
+        System.out.println(findOrderById(orders, 99).map(Order::mode).orElse("After: Order not found"));
+        System.out.println("Found: " + findOrderById(orders, 1).orElseThrow().id());
+        try {
+            findOrderById(orders, 99).orElseThrow(() -> new NoSuchElementException("Order 99 missing"));
+        } catch (NoSuchElementException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println("Task 5");
+        String message = "Order checked";
+        Runnable before = new Runnable() {
+            public void run() {
+                System.out.println(message);
+            }
+        };
+        Runnable after = () -> System.out.println(message);
+        before.run();
+        after.run();
+        System.out.println("Both can use message because its value is never reassigned.");
+    }
+}
+
+--- Sample output ---
+Task 1
+Rules created
+Task 2
+Valid IDs: [1, 7, 9, 10]
+Invalid IDs: [2, 3, 4, 5, 6, 8]
+Task 3
+Tax: 16.20, payable: 106.20
+Task 4
+Before: Order not found
+After: Order not found
+Found: 1
+Order 99 missing
+Task 5
+Order checked
+Order checked
+Both can use message because its value is never reassigned.
